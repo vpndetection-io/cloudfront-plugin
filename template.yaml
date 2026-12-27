@@ -1,0 +1,69 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: Asks the VPNDetection API what each visitor to a CloudFront distribution is behind, and refuses or marks VPNs, Tor and proxies.
+
+Metadata:
+  AWS::ServerlessRepo::Application:
+    Name: vpndetection-cloudfront
+    Description: Asks the VPNDetection API what each visitor to a CloudFront distribution is behind, and refuses VPNs, Tor and proxies or marks them for your origin.
+    Author: vpndetection
+    SpdxLicenseId: MIT
+    LicenseUrl: LICENSE
+    ReadmeUrl: README.md
+    Labels: [cloudfront, lambda-edge, vpn-detection, proxy-detection, tor, residential-proxy, vpn-blocker, fraud-prevention, ip-address, security]
+    HomePageUrl: https://github.com/vpndetection-io/cloudfront-plugin
+    SemanticVersion: 1.0.0
+    SourceCodeUrl: https://github.com/vpndetection-io/cloudfront-plugin
+
+Rules:
+  InUsEast1:
+    Assertions:
+      - Assert: !Equals [!Ref 'AWS::Region', us-east-1]
+        AssertDescription: CloudFront takes Lambda@Edge functions from US East (N. Virginia) alone, so deploy this in us-east-1.
+
+Resources:
+  # Your API key and every setting, which the function reads again every five minutes. You fill it in once it's deployed:
+  # README.md, Settings, says what each does. This text never changes from one version to the next, a new setting
+  # included, since CloudFormation would then write it over yours.
+  Settings:
+    Type: AWS::SecretsManager::Secret
+    Properties:
+      Name: !Ref AWS::StackName
+      Description: Your VPNDetection API key and the function's settings. A change takes effect within five minutes.
+      SecretString: >-
+        {"VPNDETECTION_API_KEY":"","BLOCK":"vpn,tor","ACTION":"block","ALLOW_IPS":"","ALLOW_PATHS":"",
+        "BLOCK_MESSAGE":"","FAIL_CLOSED":"false","FORWARD":"true","TIMEOUT_MS":"2500","CACHE_TTL":"3600"}
+
+  ViewerRequest:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: !Ref AWS::StackName
+      Description: Asks the VPNDetection API what each visitor is behind before CloudFront answers them.
+      CodeUri: dist/
+      Handler: index.handler
+      Runtime: nodejs24.x
+      Architectures: [x86_64]
+      MemorySize: 128
+      # CloudFront's limit for a viewer request.
+      Timeout: 5
+      AutoPublishAlias: live
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Action: sts:AssumeRole
+            Principal:
+              Service: [lambda.amazonaws.com, edgelambda.amazonaws.com]
+      Policies:
+        - Statement:
+            - Effect: Allow
+              Action: secretsmanager:GetSecretValue
+              Resource: !Ref Settings
+
+Outputs:
+  FunctionVersion:
+    Description: The function version to add to your distribution's behaviors, as the viewer request.
+    Value: !Ref ViewerRequest.Version
+  SettingsSecret:
+    Description: The secret to put your API key and your rules in.
+    Value: !Sub https://us-east-1.console.aws.amazon.com/secretsmanager/secret?name=${AWS::StackName}&region=us-east-1
