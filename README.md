@@ -63,7 +63,7 @@ The header is JSON, here with most of `result` left out:
 }
 ```
 
-`matched` is whether the visitor fits `BLOCK`. When no answer came, `error` stands in place of `result`. A header of that name from the visitor never gets through, on allowed paths either. But somebody who reaches your origin without CloudFront can write what they like, so close that way in.
+`matched` is whether the visitor fits `BLOCK`. When no answer came, `error` stands in place of `result`. A header of that name from the visitor never gets through, on allowed paths either. But somebody who reaches your origin without CloudFront can write what they like. Close that way in with a secret header: CloudFront adds one to every request it sends if you give the origin a custom header, and your server refuses whoever comes without it.
 
 And don't let CloudFront cache a page that depends on the header. It would show one visitor's page to the next.
 
@@ -109,15 +109,17 @@ Everything is in the one secret that `SettingsSecret` links to. The function rea
 | `TIMEOUT_MS` | `2500` | the longest a lookup may hold up a request |
 | `CACHE_TTL` | `3600` | how many seconds an answer is kept |
 
-`ALLOW_PATHS` looks at the path as it was sent. `/webhooks/..%2Fadmin` is checked although it starts with an allowed prefix, and `/webhooks/group%2Fproject` isn't.
+A path has to stay inside the prefix that `ALLOW_PATHS` names. `/webhooks/..%2Fadmin` is checked although it starts with an allowed prefix, and `/webhooks/group%2Fproject` isn't.
 
 ## Costs and failures
 
 CloudFront runs many copies of the function at once, and each keeps its own answers for an hour. So a visitor can cost a few lookups, and a page with forty pictures can bring several copies into play. Give your static files a behavior of their own, such as `/assets/*`, with no function on it. AWS charges for the function's requests and run time, and for the secret.
 
-A visitor without an answer gets in, unless `FAIL_CLOSED` is `true`. CloudFront stops a function after 5 seconds, so a lookup never takes more than 4.5, whatever `TIMEOUT_MS` says. A misspelled setting means nobody is checked until you correct it.
+A visitor without an answer gets in, unless `FAIL_CLOSED` is `true`. CloudFront stops a function after 5 seconds, so a lookup never takes more than 4.5, whatever `TIMEOUT_MS` says. A new copy of the function that can't read its secret lets everybody in, `FAIL_CLOSED` or not, and tries again after three seconds.
 
-You find all of that in CloudWatch, under `/aws/lambda/us-east-1.vpndetection`. Look in the region closest to the visitor, since that's where the function ran.
+A value that makes no sense, such as `BLOCK` naming a signal there isn't, means nobody is checked until you correct it. A key that is no setting, such as `ALLOW_PATH`, does nothing.
+
+The log tells you about both. You find it in CloudWatch, under `/aws/lambda/us-east-1.vpndetection`. Look in the region closest to the visitor, since that's where the function ran.
 
 ## Updating and removing
 
