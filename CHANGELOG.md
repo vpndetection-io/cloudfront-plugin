@@ -2,6 +2,15 @@
 
 What each release changed for you, newest first. Each line is a commit's summary, linked to its full description and diff.
 
+## 1.0.3 - 2026-12-28
+
+### Fixes
+
+- Check a path under an `ALLOW_PATHS` prefix that spells a dot or a slash in a way some older servers still read, such as `/webhooks/%c0%ae%c0%ae/admin` or `/webhooks/%u002e%u002e/admin`: it was let through with no lookup ([`aade342`](https://github.com/vpndetection-io/cloudfront-plugin/commit/aade342552caa631feec4b85d482f877c24f0e99)) ([`972cd36`](https://github.com/vpndetection-io/cloudfront-plugin/commit/972cd36349951b1274e8cb8c9d6d5c2d554cfadf))
+- Say in the log when a lookup is answered as a bad request, as with a wrong `VPNDETECTION_BASE_URL`. Nobody was checked and nothing said so ([`aade342`](https://github.com/vpndetection-io/cloudfront-plugin/commit/aade342552caa631feec4b85d482f877c24f0e99)) ([`a609e8d`](https://github.com/vpndetection-io/cloudfront-plugin/commit/a609e8dc8711c69d66a16d1aff6cc400b7f67e62))
+- End a lookup after 4 seconds at most, so that one with no answer counts as failed. With a longer `TIMEOUT_MS`, the lookups didn't rest in an outage, and the header left out the visitor's address ([`a25bfc7`](https://github.com/vpndetection-io/cloudfront-plugin/commit/a25bfc740fc3eec841f067f5ed570958423382ac))
+- Take SDK 6.5.0 ([`7767faf`](https://github.com/vpndetection-io/cloudfront-plugin/commit/7767faf0d754b3eb802b81cc792ec554e1b89886))
+
 ## 1.0.2 - 2026-12-28
 
 ### Fixes
