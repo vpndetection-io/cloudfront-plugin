@@ -2,6 +2,12 @@
 
 What each release changed for you, newest first. Each line is a commit's summary, linked to its full description and diff.
 
+## 1.0.4 - 2026-12-28
+
+### Fixes
+
+- Check a path under an `ALLOW_PATHS` prefix that spells a dot or a slash with a look-alike, such as `/webhooks/%e2%80%a5/admin` or one with full-width dots: it was let through with no lookup, though some servers read `/admin` in it ([`a1dc2e0`](https://github.com/vpndetection-io/cloudfront-plugin/commit/a1dc2e03a746aeadc36342e3c2e8c8d17c1ad5b0)), ([`64045b6`](https://github.com/vpndetection-io/cloudfront-plugin/commit/64045b68fc9503287bf785044339505eb0151b7a))
+
 ## 1.0.3 - 2026-12-28
 
 ### Fixes

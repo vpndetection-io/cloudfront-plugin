@@ -1,7 +1,7 @@
 {
     "name": "vpndetection-cloudfront",
     "private": true,
-    "version": "1.0.3",
+    "version": "1.0.4",
     "description": "A Lambda@Edge function that asks the VPNDetection API what each CloudFront visitor is behind, and refuses or marks VPNs, Tor and proxies.",
     "type": "module",
     "license": "MIT",
