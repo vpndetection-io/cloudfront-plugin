@@ -9,19 +9,13 @@ AWS WAF can label VPNs and proxies too, for rules in a web ACL. This is for when
 
 ## Getting Started
 
-You need [a key](https://app.vpndetection.io/auth/signup?utm_source=readme&utm_medium=referral&utm_campaign=cloudfront-plugin) (free, without a card, and enough to recognize VPNs, Tor and privacy relays), Node.js 22 or newer, and the [AWS SAM CLI](https://docs.aws.amazon.com/serverless-application-model/latest/developerguide/install-sam-cli.html) signed in to your account.
+[![Launch Stack](https://s3.amazonaws.com/cloudformation-examples/cloudformation-launch-stack.png)](https://console.aws.amazon.com/lambda/home?region=us-east-1#/create/app?applicationId=arn:aws:serverlessrepo:us-east-1:769558552677:applications/vpndetection-cloudfront)
 
-**Deploy the function.** CloudFront only takes functions from `us-east-1`, wherever your origin is:
+You need an AWS account and [a key](https://app.vpndetection.io/auth/signup?utm_source=readme&utm_medium=referral&utm_campaign=cloudfront-plugin), which is free, without a card, and enough to recognize VPNs, Tor and privacy relays.
 
-```bash
-git clone https://github.com/vpndetection-io/cloudfront-plugin.git vpndetection-cloudfront
-cd vpndetection-cloudfront
-npm install
-npm run build
-sam deploy --stack-name vpndetection --region us-east-1 --capabilities CAPABILITY_IAM --resolve-s3
-```
+**Deploy the function.** **Launch Stack** opens it in AWS's Serverless Application Repository. Tick the box that lets it create an IAM role, and choose **Deploy**. Stay in `us-east-1`, wherever your origin is, since CloudFront only takes functions from there.
 
-It prints two outputs, `FunctionVersion` and `SettingsSecret`.
+Once it's deployed, open its stack in CloudFormation, then **Outputs**. The next two steps need `SettingsSecret` and `FunctionVersion`.
 
 **Give it your key.** Open the `SettingsSecret` link, choose **Retrieve secret value**, then **Edit**, and paste the key next to `VPNDETECTION_API_KEY`.
 
@@ -119,11 +113,11 @@ A visitor without an answer gets in, unless `FAIL_CLOSED` is `true`. CloudFront 
 
 A value that makes no sense, such as `BLOCK` naming a signal there isn't, means nobody is checked until you correct it. A key that is no setting, such as `ALLOW_PATH`, does nothing.
 
-The log tells you about both. You find it in CloudWatch, under `/aws/lambda/us-east-1.vpndetection`. Look in the region closest to the visitor, since that's where the function ran.
+The log tells you about both. You find it in CloudWatch, under `/aws/lambda/us-east-1.` and the stack's name. Look in the region closest to the visitor, since that's where the function ran.
 
 ## Updating and removing
 
-To update, `git pull`, build and deploy as before, then paste the new `FunctionVersion` into the behavior. The secret keeps your key and settings.
+To update, choose **Launch Stack** again and give it the same application name as before, then paste the new `FunctionVersion` into the behavior. The secret keeps your key and settings.
 
 To remove it, take it out of the behavior first. AWS needs a few hours to clear its copies from the edge, and until then it refuses to delete the stack.
 
@@ -134,6 +128,18 @@ The visitor's address and your key leave your AWS account, for `https://api.vpnd
 ## Development
 
 `npm test` builds the function and runs it against stand-ins for Secrets Manager and the API. `npm run e2e` does it again inside AWS's own Lambda image, and needs Docker.
+
+To deploy a copy you've changed, you need Node.js 22 or newer and the [AWS SAM CLI](https://docs.aws.amazon.com/serverless-application-model/latest/developerguide/install-sam-cli.html), signed in to your account:
+
+```bash
+git clone https://github.com/vpndetection-io/cloudfront-plugin.git vpndetection-cloudfront
+cd vpndetection-cloudfront
+npm install
+npm run build
+sam deploy --stack-name vpndetection --region us-east-1 --capabilities CAPABILITY_IAM --resolve-s3
+```
+
+A copy deployed this way is updated this way too: `git pull`, then the last three commands again.
 
 ## Other Libraries
 
