@@ -109,7 +109,7 @@ A path has to stay inside the prefix that `ALLOW_PATHS` names. `/webhooks/..%2Fa
 
 CloudFront runs many copies of the function at once, and each keeps its own answers for an hour. So a visitor can cost a few lookups, and a page with forty pictures can bring several copies into play. Give your static files a behavior of their own, such as `/assets/*`, with no function on it. AWS charges for the function's requests and run time, and for the secret.
 
-A visitor without an answer gets in, unless `FAIL_CLOSED` is `true`. CloudFront stops a function after 5 seconds, so a lookup never takes more than 4.5, whatever `TIMEOUT_MS` says. A new copy of the function that can't read its secret lets everybody in, `FAIL_CLOSED` or not, and tries again after three seconds.
+A visitor without an answer gets in, unless `FAIL_CLOSED` is `true`. CloudFront stops a function after 5 seconds, so a lookup never takes more than 4, whatever `TIMEOUT_MS` says. A new copy of the function that can't read its secret lets everybody in, `FAIL_CLOSED` or not, and tries again after three seconds.
 
 A value that makes no sense, such as `BLOCK` naming a signal there isn't, means nobody is checked until you correct it. A key that is no setting, such as `ALLOW_PATH`, does nothing.
 

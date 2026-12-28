@@ -141,8 +141,16 @@ describe('the viewer request', () => {
         const handler = deploy({ TIMEOUT_MS: '30000' });
         const started = Date.now();
         const visitor = record(await handler(request(VPN), { getRemainingTimeInMillis: () => 700 }));
-        assert.equal(visitor?.['error'], 'network');
+        assert.deepEqual([visitor?.['error'], visitor?.['ip']], ['network', VPN]);
         assert.ok(Date.now() - started < 2000, `${Date.now() - started} ms`);
+    });
+
+    test('ends a lookup before the function is frozen, so that lookups with no answer rest', async () => {
+        answer = () => undefined;
+        const handler = deploy({ TIMEOUT_MS: '30000' });
+        await Promise.all(['185.65.134.5', '185.65.134.6', '185.65.134.7'].map((ip) => handler(request(ip))));
+        const resting = record(await handler(request('185.65.134.8')));
+        assert.deepEqual([resting?.['error'], lookups.length], ['network', 3]);
     });
 
     test('lets a visitor through when the lookup fails, and says why', async () => {
