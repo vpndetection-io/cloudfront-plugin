@@ -2,6 +2,13 @@
 
 What each release changed for you, newest first. Each line is a commit's summary, linked to its full description and diff.
 
+## 1.0.6 - 2026-12-29
+
+### Fixes
+
+- Check more paths that can step out of `ALLOW_PATHS`, such as `/webhooks/..%ff/admin` or one with an invisible character between its dots. They were let through with no lookup, though some servers read `/admin` in them ([`a4e4176`](https://github.com/vpndetection-io/cloudfront-plugin/commit/a4e4176168e00c83e59f0923e626ddccdc7adad5)) ([`41e0983`](https://github.com/vpndetection-io/cloudfront-plugin/commit/41e098394106015030c32bbf9df2a8d16dc4145f)) ([`6e65304`](https://github.com/vpndetection-io/cloudfront-plugin/commit/6e65304c33fb64807ec44c65b3d5e03305082030)) ([`2fed6d9`](https://github.com/vpndetection-io/cloudfront-plugin/commit/2fed6d99832170f1659f9279bd1c90804a7785c5))
+- Name a `VPNDETECTION_BASE_URL` with an `@` in its path as a wrong setting. The vpndetection library refuses one since 6.5.1, which the last release took, and no visitor was checked ([`a4e4176`](https://github.com/vpndetection-io/cloudfront-plugin/commit/a4e4176168e00c83e59f0923e626ddccdc7adad5))
+
 ## 1.0.5 - 2026-12-29
 
 ### Fixes
