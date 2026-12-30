@@ -2,6 +2,13 @@
 
 What each release changed for you, newest first. Each line is a commit's summary, linked to its full description and diff.
 
+## 1.0.7 - 2026-12-30
+
+### Fixes
+
+- Look up more paths that can step out of `ALLOW_PATHS`, such as `/webhooks/..%E9admin`. They were let through with no lookup, though some servers read `/admin` or its parent folder in them ([`855f93b`](https://github.com/vpndetection-io/cloudfront-plugin/commit/855f93b1adae4a9906a9f875194e1d1c0f5c03bc), [`aff2a39`](https://github.com/vpndetection-io/cloudfront-plugin/commit/aff2a3920fced642b5d3ee127e7de998ed6023eb), [`3b81d6e`](https://github.com/vpndetection-io/cloudfront-plugin/commit/3b81d6ee1f2c84f867c140807ccbd9c814cf813e))
+- Leave more ordinary names alone under `ALLOW_PATHS`. One such as `. notes.txt` or `5¥. Sale.pdf` was looked up, and its visitor could be refused ([`855f93b`](https://github.com/vpndetection-io/cloudfront-plugin/commit/855f93b1adae4a9906a9f875194e1d1c0f5c03bc), [`aff2a39`](https://github.com/vpndetection-io/cloudfront-plugin/commit/aff2a3920fced642b5d3ee127e7de998ed6023eb), [`3b81d6e`](https://github.com/vpndetection-io/cloudfront-plugin/commit/3b81d6ee1f2c84f867c140807ccbd9c814cf813e))
+
 ## 1.0.6 - 2026-12-29
 
 ### Fixes
