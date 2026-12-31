@@ -2,6 +2,12 @@
 
 What each release changed for you, newest first. Each line is a commit's summary, linked to its full description and diff.
 
+## 1.0.9 - 2026-12-31
+
+### Fixes
+
+- Look up one more spelling of a path that can step out of `ALLOW_PATHS`, such as `/webhooks/%E9.%E9.%FFadmin`. It was let through with no lookup, though some servers read the parent folder in it. A file name whose initials are written in KOI8-R can be looked up now too ([`da4cfda`](https://github.com/vpndetection-io/cloudfront-plugin/commit/da4cfdad3693dfcb47237e68cdedcddbfd9e18cb))
+
 ## 1.0.8 - 2026-12-30
 
 ### Fixes
