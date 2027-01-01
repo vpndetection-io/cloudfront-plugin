@@ -136,6 +136,13 @@ describe('the viewer request', () => {
         assert.deepEqual([Object.keys(allowed.headers), lookups.length], [[], 0]);
         const routed = request(VPN, { 'X-Original-URL': '/status' }, '/health');
         assert.equal((await handler(routed) as CloudFrontResultResponse).status, '403');
+        for (const name of ['X-Script-Name', 'SCRIPT_NAME', 'PATH_INFO']) {
+            const named = request(VPN, { [name]: '/status' }, '/health');
+            assert.equal((await handler(named) as CloudFrontResultResponse).status, '403', name);
+        }
+        const marked = await deploy({ ALLOW_PATHS: '/health', ACTION: 'log' });
+        const passed = await marked(request(VPN, { SCRIPT_NAME: '/status' }, '/health')) as CloudFrontRequest;
+        assert.equal(passed.headers['script_name']?.[0]?.value, '/status', 'and the server still gets the header');
     });
 
     test('answers in the time CloudFront gives, whatever TIMEOUT_MS says', async () => {
