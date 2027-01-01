@@ -2,6 +2,12 @@
 
 What each release changed for you, newest first. Each line is a commit's summary, linked to its full description and diff.
 
+## 1.0.11 - 2027-01-01
+
+### Fixes
+
+- Check visitors on a path in `ALLOW_PATHS` when the request carries `X-Script-Name`, `SCRIPT_NAME` or `PATH_INFO`, which can send your server to another page. More ways to write a path that leaves an allowed folder are checked too. ([`1dfedde`](https://github.com/vpndetection-io/cloudfront-plugin/commit/1dfeddeeedb767e9f2c7dfe424bdf6fa4a868674))
+
 ## 1.0.10 - 2026-12-31
 
 ### Fixes
