@@ -2,6 +2,12 @@
 
 What each release changed for you, newest first. Each line is a commit's summary, linked to its full description and diff.
 
+## 1.0.13 - 2027-01-02
+
+### Fixes
+
+- Check visitors who ask for `/assets/img%c0%ae%c0%ae%00x` when `ALLOW_PATHS` names `/assets`. Some older servers read that as the folder above, and it skipped the check, as it did with full-width dots. ([`6ee50ef`](https://github.com/vpndetection-io/cloudfront-plugin/commit/6ee50ef5a01560e9d1225cf8f31b39ade88a5978))
+
 ## 1.0.12 - 2027-01-02
 
 ### Fixes
